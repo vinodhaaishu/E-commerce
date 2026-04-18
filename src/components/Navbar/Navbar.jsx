@@ -1,27 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useContext } from 'react';
 import './Navbar.css';
 import logo from '../../assests/logo.png';
 import cart_icon from '../../assests/cart_icon.png';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ShopContext } from '../../context/ShopContext';
+import { supabase } from '../../supabaseClient';
 
 export const Navbar = () => {
   const [menu, setMenu] = useState("shop");
-  const [cartItems, setCartItems] = useState(0);
+  const { getTotalCartItems, user } = useContext(ShopContext);
+  const navigate = useNavigate();
 
-  // Load cart items count from localStorage when component mounts
-  useEffect(() => {
-    const storedCount = localStorage.getItem("cartItems");
-    if (storedCount) {
-      setCartItems(Number(storedCount));
-    }
-  }, []);
-
-  // Handler to add one item to cart
-  const handleAddToCart = () => {
-    const newCount = cartItems + 1;
-    setCartItems(newCount);
-    localStorage.setItem("cartItems", newCount);
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate('/');
   };
+
+  const totalItems = getTotalCartItems();
 
   return (
     <div className='navbar'>
@@ -50,21 +45,20 @@ export const Navbar = () => {
       </ul>
 
       <div className="nav-login-cart">
-        <Link to='/login'>
-          <button>Login</button>
-        </Link>
+        {user ? (
+          <button onClick={handleLogout}>Logout</button>
+        ) : (
+          <Link to='/login'>
+            <button>Login</button>
+          </Link>
+        )}
         <Link to='/cart' className="nav-cart-link">
           <img src={cart_icon} alt="Cart Icon" />
-          {cartItems > 0 && (
-            <div className="nav-cart-count">{cartItems}</div>
+          {totalItems > 0 && (
+            <div className="nav-cart-count">{totalItems}</div>
           )}
         </Link>
       </div>
-
-      {/* Button to test adding items */}
-      <button onClick={handleAddToCart} style={{ marginTop: '10px' }}>
-        Add Item to Cart
-      </button>
     </div>
   );
 };

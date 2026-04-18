@@ -91,3 +91,10 @@
 .loginsignup-agree input {
     margin-top: 3px;
 }
+
+.loginsignup-error {
+    color: #e63939;
+    font-size: 14px;
+    margin-top: 12px;
+    text-align: center;
+}
